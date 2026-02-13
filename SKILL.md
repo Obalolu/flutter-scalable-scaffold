@@ -19,14 +19,33 @@ Use this skill when a user wants to:
 
 ## High-Level Workflow
 
-### Phase 1: User Input Collection
-1. Gather project requirements through conversational questions
-2. Collect: project name, working directory, org ID, platforms, backend choice, state management preference, initial feature name
+### Phase 1: Mode Selection & User Input Collection
 
-### Phase 2: Confirmation
+1. Ask user to choose mode: create_new or integrate_existing
+2. If `create_new`: Follow the full workflow (Phase 2-5)
+3. If `integrate_existing`: Follow integration workflow (Phase 1b)
+
+### Phase 1b: Integration Mode (Existing Project)
+
+**For integrate_existing mode:**
+1. Detect existing Flutter project in working directory
+2. Parse existing pubspec.yaml to derive project name
+3. Analyze existing dependencies to avoid conflicts
+4. Ask which components to add (core, network, feature, testing)
+5. Check for existing files and decide merge strategy
+6. Install missing dependencies
+7. Create folder structure (only missing directories)
+8. Create core files (only if not present)
+9. Create network layer (if custom backend selected)
+10. Create router (only if not present)
+11. Create dependency injection (merge with existing if needed)
+12. Create new feature module
+13. Run code generation
+
+### Phase 2: Confirmation (Create New Mode Only)
 3. Display configuration summary and confirm with user
 
-### Phase 3: Project Creation
+### Phase 3: Project Creation (Create New Mode Only)
 4. Create Flutter project with organization and platforms
 5. Set up flavors (dev/prod)
 6. Install dependencies using flutter pub add
@@ -42,11 +61,11 @@ Use this skill when a user wants to:
 16. Create main app files
 17. Run code generation
 
-### Phase 4: Testing Setup
+### Phase 4: Testing Setup (Create New Mode Only)
 18. Configure testing infrastructure
 19. Create test examples
 
-### Phase 5: Finalization
+### Phase 5: Finalization (Create New Mode Only)
 20. Configure run/launch configurations
 21. Create README
 22. Initialize git (if selected)
@@ -57,6 +76,7 @@ Store these variables for use throughout the skill:
 
 | Variable | Description | Example |
 |----------|-------------|---------|
+| `PROJECT_MODE` | Mode: create_new or integrate_existing | `create_new` |
 | `PROJECT_NAME` | Project name (lowercase, underscores) | `my_awesome_app` |
 | `WORKING_DIR` | Working directory path | `/home/claude` |
 | `ORG_ID` | Organization identifier | `com.mycompany` |
@@ -75,17 +95,23 @@ Store these variables for use throughout the skill:
 | `TEST_TYPES` | Array of test types | `["unit", "widget", "integration"]` |
 | `SETUP_ICONS_SPLASH` | Boolean for app icons/splash | `true/false` |
 | `ADD_FORM_VALIDATION` | Boolean for form validators | `true/false` |
+| `INTEGRATION_COMPONENTS` | Components to add in integration mode | Array of components |
 
 ## Step-by-Step Execution
 
 ### Step 1: Verify Prerequisites
 - Run `flutter --version` to confirm Flutter SDK is installed
-- Check if project already exists in working directory
+- Check if Flutter project exists in working directory (for integration mode)
 
-### Step 2: User Input Collection
+### Step 2: Mode Selection
+Ask user to choose:
+- `create_new` - Create a new Flutter project from scratch
+- `integrate_existing` - Add scalable architecture to existing Flutter project
+
+### Step 3: User Input Collection
 Follow the questions in `references/user-input-questions.md` to collect all required information from the user.
 
-### Step 3: Create Project
+### Step 4: Create Project (create_new mode only)
 Execute the following:
 1. Create Flutter project: `flutter create --org ORG_ID --platforms PLATFORMS PROJECT_NAME`
 2. Set up flavors as described in `references/project-creation.md`
@@ -98,16 +124,27 @@ Execute the following:
 
 See `references/project-creation.md` for detailed instructions on each step.
 
-### Step 4: Code Generation
-After creating all files, run code generation:
-```bash
-dart run build_runner build --delete-conflicting-outputs
-```
+### Step 4b: Integrate Existing Project (integrate_existing mode only)
+Execute the following:
+1. Detect existing project: check for `pubspec.yaml`
+2. Parse existing project configuration (name, org, dependencies)
+3. Ask which components to add (core architecture, network, feature, testing)
+4. Install missing dependencies
+5. Create missing folder structure
+6. Create core files only if not present
+7. Create network layer if using custom backend
+8. Set up dependency injection (merge if exists)
+9. Create new feature module
+10. Configure testing infrastructure
 
-### Step 5: Testing
+See `references/project-creation.md` for integration-specific instructions.
+
+### Step 5: Code Generation
+After creating all files, run code generation:
+``` Step 6: Testing
 If testing is enabled, see `references/testing-setup.md` for testing infrastructure details.
 
-### Step 6: Final Verification
+### Step 7: Final Verification
 - Verify project builds: `flutter build apk` (Android) or `flutter build ios` (iOS)
 - Run tests: `flutter test`
 

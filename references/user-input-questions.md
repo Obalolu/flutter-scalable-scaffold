@@ -2,7 +2,17 @@
 
 This file contains all the questions to ask users when gathering project requirements. Ask questions one at a time or in logical groups.
 
-## Phase 1: Basic Project Setup
+## Phase 1: Mode Selection
+
+### 1. Project Mode (required)
+- Ask: "Would you like to create a new project or add to an existing one?"
+- Options:
+  - `create_new` - Create a fresh Flutter project from scratch
+  - `integrate_existing` - Add scalable architecture to an existing Flutter project
+- If `integrate_existing`: Skip to Phase 1b (Integration Mode)
+- If `create_new`: Continue with Phase 1A
+
+## Phase 1A: Basic Project Setup (Create New Mode)
 
 ### 1. Project Name (required)
 - Ask: "What would you like to name your project?"
@@ -80,7 +90,51 @@ This file contains all the questions to ask users when gathering project require
   - Store as: `SUPABASE_URL`
 - Ask: "What's your Supabase anon key?"
   - Store as: `SUPABASE_ANON_KEY`
-- Inform: "These will be added to your environment files. You can find them in your Supabase project settings"
+  - Inform: "These will be added to your environment files. You can find them in your Supabase project settings"
+
+## Phase 1B: Integration Mode (Existing Project)
+
+### Integration Components Selection
+- Ask: "Which components would you like to add to your existing project?"
+- Present options with current status:
+  ```
+  [ ] Core Architecture - DI, routing, theme, errors, utils (recommended if not present)
+  [ ] Network Layer - Dio client, API service (if using custom backend)
+  [ ] New Feature Module - Add a new feature with clean architecture
+  [ ] Testing Infrastructure - Unit/widget tests and mocking utilities
+  [ ] Shared Widgets - Reusable UI components
+  [ ] Form Validation - Email, password, phone validators
+  ```
+- Default selection: Core Architecture + New Feature Module
+- Store as: `INTEGRATION_COMPONENTS` (array)
+
+### Working Directory (Integration Mode)
+- Ask: "Where is your existing Flutter project located?"
+- If not provided, default to current directory
+- Validate: `pubspec.yaml` must exist in the specified directory
+
+### State Management (Integration Mode)
+- Ask: "Which state management does your project currently use?"
+- Options:
+  - `flutter_bloc` - Project uses BLoC pattern
+  - `riverpod` - Project uses Riverpod
+  - `provider` - Project uses Provider (will add migration option)
+  - `none` - No state management yet
+- This determines how to set up new features
+
+### State Management Migration (optional)
+- If user selects `provider` or `none`, ask: "Would you like to add flutter_bloc or riverpod for state management?"
+- Options: `flutter_bloc`, `riverpod`, or keep existing/none
+- Store as: `STATE_MANAGEMENT` (may be new or existing)
+
+### New Feature Name (if Feature Module selected)
+- Ask: "What should we name the new feature module?"
+- Examples: auth, dashboard, profile, settings
+- Validate: lowercase, underscores only
+- Store as: `INITIAL_FEATURE`
+
+### Backend Configuration (if Network Layer selected)
+- Follow same questions as Phase 2 (Backend Configuration) for API setup
 
 ## Phase 3: Development Preferences
 
@@ -126,28 +180,81 @@ This file contains all the questions to ask users when gathering project require
 
 ## Confirmation Summary
 
-Before proceeding, display a comprehensive summary and ask for confirmation:
+Before proceeding, display a comprehensive summary based on mode and ask for confirmation:
+
+### For Create New Mode:
 
 ```
-📋 Project Configuration Summary
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📋 New Project Configuration Summary
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 Project Details:
-  Name: my_awesome_app
-  Location: /home/claude/my_awesome_app
-  Organization: com.mycompany
-  Platforms: android, ios
+  Name: PROJECT_NAME
+  Location: WORKING_DIR/PROJECT_NAME
+  Organization: ORG_ID
+  Platforms: PLATFORMS
 
 Backend:
-  Type: custom+firebase
-  Dev API: https://dev-api.myapp.com
-  Prod API: https://api.myapp.com
-  Firebase Services: Authentication, Firestore, Cloud Messaging
+  Type: BACKEND_TYPE
+  Dev API: DEV_API_URL
+  Prod API: PROD_API_URL
+  Firebase Services: FIREBASE_SERVICES
 
 Development:
-  State Management: flutter_bloc
-  Initial Feature: home
-  Testing: Enabled (unit, widget, integration)
+  State Management: STATE_MANAGEMENT
+  Initial Feature: INITIAL_FEATURE
+  Testing: ENABLE_TESTING (TEST_TYPES)
+  Form Validation: ADD_FORM_VALIDATION
+  App Icons & Splash: SETUP_ICONS_SPLASH
+  Git Repository: INIT_GIT
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+This will create a production-ready Flutter project with:
+✓ Clean architecture with feature-based structure
+✓ Secure session management with encrypted storage
+✓ Environment configuration (dev/prod flavors)
+✓ Complete error handling system
+✓ Custom theme and reusable widgets
+✓ Testing infrastructure with examples
+✓ Form validation utilities
+✓ App icon and splash screen configuration
+✓ Code quality tools and linting
+```
+
+### For Integration Mode:
+
+```
+📋 Integration Configuration Summary
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Existing Project: PROJECT_NAME
+Location: WORKING_DIR
+
+Components to Add:
+  - INTEGRATION_COMPONENTS (list)
+
+Backend:
+  Type: BACKEND_TYPE (if network selected)
+  Dev API: DEV_API_URL
+  Prod API: PROD_API_URL
+
+New Feature: INITIAL_FEATURE
+State Management: STATE_MANAGEMENT
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+This will add to your existing project:
+✓ Core architecture files (DI, routing, theme, errors)
+✓ Network layer (if selected)
+✓ New feature module with clean architecture
+✓ Testing infrastructure (if selected)
+✓ Shared widgets (if selected)
+
+Existing files will NOT be overwritten.
+```
+
+Ask: "Does this look correct? (yes/no)"
   Form Validation: Enabled
   App Icons & Splash: Enabled
   Git Repository: yes

@@ -2,6 +2,77 @@
 
 This file contains detailed step-by-step instructions for creating the Flutter project. Reference the templates in `templates/` folder when creating code files.
 
+## Step 0: Mode Detection
+
+Determine which mode to use based on user input:
+
+### For `create_new` mode:
+- Proceed to Step 1 (Create Flutter Project)
+
+### For `integrate_existing` mode:
+- Skip to Step 0B (Detect Existing Project)
+
+## Step 0B: Detect Existing Project (Integration Mode)
+
+```bash
+# Navigate to the specified working directory
+cd WORKING_DIR
+
+# Verify this is a Flutter project
+if [ ! -f "pubspec.yaml" ]; then
+  echo "Error: No Flutter project found in this directory"
+  echo "Expected to find pubspec.yaml"
+  exit 1
+fi
+
+# Parse existing project configuration
+PROJECT_NAME=$(grep -m1 "name:" pubspec.yaml | awk '{print $2}')
+
+# Check existing dependencies
+echo "Detecting existing dependencies..."
+if grep -q "flutter_bloc" pubspec.yaml; then
+  echo "  - flutter_bloc detected"
+  EXISTING_STATE="flutter_bloc"
+elif grep -q "flutter_riverpod" pubspec.yaml; then
+  echo "  - riverpod detected"
+  EXISTING_STATE="riverpod"
+elif grep -q "provider" pubspec.yaml; then
+  echo "  - provider detected"
+  EXISTING_STATE="provider"
+else
+  echo "  - No state management detected"
+  EXISTING_STATE="none"
+fi
+
+if grep -q "go_router" pubspec.yaml; then
+  echo "  - go_router detected (routing)"
+  HAS_ROUTING=true
+fi
+
+if grep -q "get_it" pubspec.yaml; then
+  echo "  - get_it detected (DI)"
+  HAS_DI=true
+fi
+
+if grep -q "dio" pubspec.yaml; then
+  echo "  - dio detected (networking)"
+  HAS_NETWORK=true
+fi
+
+# Check existing folder structure
+echo "Checking existing folder structure..."
+if [ -d "lib/core" ]; then
+  echo "  - lib/core exists"
+  HAS_CORE=true
+fi
+
+if [ -d "lib/features" ]; then
+  echo "  - lib/features exists"
+  FEATURE_COUNT=$(ls -1 lib/features 2>/dev/null | wc -l)
+  echo "    ($FEATURE_COUNT features found)"
+fi
+```
+
 ## Step 1: Verify Working Directory and Check if Project Exists
 
 ```bash
@@ -521,3 +592,246 @@ After project creation, verify:
 - [ ] Code generation runs without errors
 - [ ] Tests can be run (`flutter test`)
 - [ ] App icons and splash screen are configured
+
+---
+
+# Integration Mode Workflow (Existing Project)
+
+This section describes how to add scalable architecture to an existing Flutter project.
+
+## Integration Step 1: Analyze Existing Project
+
+Before adding components, analyze what already exists:
+
+```bash
+# Check existing structure
+ls -la lib/
+ls -la lib/core/ 2>/dev/null || echo "No core folder"
+ls -la lib/features/ 2>/dev/null || echo "No features folder"
+ls -la lib/shared/ 2>/dev/null || echo "No shared folder"
+
+# Check main.dart
+head -50 lib/main.dart
+```
+
+## Integration Step 2: Install Missing Dependencies
+
+Based on `INTEGRATION_COMPONENTS` selection, install needed packages:
+
+### Core Architecture (if selected):
+```bash
+flutter pub add go_router
+flutter pub add get_it
+flutter pub add injectable
+flutter pub add equatable
+flutter pub add freezed_annotation
+flutter pub add json_annotation
+flutter pub add google_fonts
+flutter pub add flutter_svg
+flutter pub add flutter_secure_storage
+flutter pub add envied
+flutter pub add shared_preferences
+flutter pub add intl
+
+flutter pub add --dev build_runner
+flutter pub add --dev freezed
+flutter pub add --dev json_serializable
+flutter pub add --dev injectable_generator
+flutter pub add --dev envied_generator
+```
+
+### Network Layer (if selected and using custom backend):
+```bash
+flutter pub add dio
+flutter pub add pretty_dio_logger
+```
+
+### State Management (if adding flutter_bloc):
+```bash
+flutter pub add flutter_bloc
+flutter pub add bloc
+flutter pub add bloc_concurrency
+flutter pub add --dev bloc_test
+```
+
+### Testing (if selected):
+```bash
+flutter pub add --dev mocktail
+flutter pub add --dev golden_toolkit
+```
+
+## Integration Step 3: Create Missing Folder Structure
+
+Create only the folders that don't exist:
+
+```bash
+# Core folders (if not present)
+[ ! -d "lib/core/constants" ] && mkdir -p lib/core/constants
+[ ! -d "lib/core/theme" ] && mkdir -p lib/core/theme
+[ ! -d "lib/core/di" ] && mkdir -p lib/core/di
+[ ! -d "lib/core/utils" ] && mkdir -p lib/core/utils
+[ ! -d "lib/core/extensions" ] && mkdir -p lib/core/extensions
+[ ! -d "lib/core/router" ] && mkdir -p lib/core/router
+[ ! -d "lib/core/errors" ] && mkdir -p lib/core/errors
+[ ! -d "lib/core/services" ] && mkdir -p lib/core/services
+
+# Network (if selected)
+if [[ "$INTEGRATION_COMPONENTS" == *"network"* ]]; then
+  [ ! -d "lib/core/network/interceptors" ] && mkdir -p lib/core/network/interceptors
+  [ ! -d "lib/core/network/api" ] && mkdir -p lib/core/network/api
+fi
+
+# Shared widgets (if selected)
+[ ! -d "lib/shared/widgets" ] && mkdir -p lib/shared/widgets
+[ ! -d "lib/shared/models" ] && mkdir -p lib/shared/models
+
+# Features (always create for new feature)
+FEATURE_PATH="lib/features/$INITIAL_FEATURE"
+[ ! -d "$FEATURE_PATH/presentation/screens" ] && mkdir -p $FEATURE_PATH/presentation/screens
+[ ! -d "$FEATURE_PATH/presentation/widgets" ] && mkdir -p $FEATURE_PATH/presentation/widgets
+[ ! -d "$FEATURE_PATH/data/repositories" ] && mkdir -p $FEATURE_PATH/data/repositories
+[ ! -d "$FEATURE_PATH/data/models" ] && mkdir -p $FEATURE_PATH/data/models
+[ ! -d "$FEATURE_PATH/domain/entities" ] && mkdir -p $FEATURE_PATH/domain/entities
+[ ! -d "$FEATURE_PATH/domain/repositories" ] && mkdir -p $FEATURE_PATH/domain/repositories
+[ ! -d "$FEATURE_PATH/domain/usecases" ] && mkdir -p $FEATURE_PATH/domain/usecases
+
+if [[ "$STATE_MANAGEMENT" == "flutter_bloc" ]]; then
+  [ ! -d "$FEATURE_PATH/presentation/bloc" ] && mkdir -p $FEATURE_PATH/presentation/bloc
+fi
+
+if [[ "$STATE_MANAGEMENT" == "riverpod" ]]; then
+  [ ! -d "$FEATURE_PATH/presentation/providers" ] && mkdir -p $FEATURE_PATH/presentation/providers
+fi
+```
+
+## Integration Step 4: Create Core Files
+
+Create only the core files that don't already exist:
+
+### File Existence Check Function:
+```bash
+# Check if file exists before creating
+create_if_missing() {
+  local file=$1
+  local content=$2
+  if [ -f "$file" ]; then
+    echo "Skipping $file (already exists)"
+  else
+    echo "Creating $file"
+    echo "$content" > "$file"
+  fi
+}
+```
+
+### Core Configuration Files:
+- `lib/core/config/flavor_config.dart` - Only if flavors not already set up
+- `lib/core/config/env_config.dart` - Environment variables
+- `lib/core/constants/app_constants.dart` - App constants
+
+### Theme Files (if not present):
+- `lib/core/theme/app_colors.dart`
+- `lib/core/theme/app_typography.dart`
+- `lib/core/theme/app_theme.dart`
+
+### Error Files (if not present):
+- `lib/core/errors/exceptions.dart`
+- `lib/core/errors/failures.dart`
+
+### Utility Files (if not present):
+- `lib/core/utils/app_logger.dart`
+- `lib/core/utils/error_handler.dart`
+- `lib/core/utils/session_manager.dart`
+
+### Router (if not present):
+- `lib/core/router/app_router.dart`
+
+### Dependency Injection (merge or create):
+- `lib/core/di/injection.dart` - Create new or append to existing
+
+## Integration Step 5: Create Network Layer (if selected)
+
+Only create network files if using custom backend and they don't exist:
+
+```bash
+if [[ "$INTEGRATION_COMPONENTS" == *"network"* ]]; then
+  [ ! -f "lib/core/network/dio_client.dart" ] && create network files
+  [ ! -f "lib/core/network/api/api_service.dart" ] && create api service
+fi
+```
+
+## Integration Step 6: Create New Feature Module
+
+Create a new feature with clean architecture structure:
+
+```bash
+# Use templates from templates/ folder
+# Replace "home" with INITIAL_FEATURE name
+# Create:
+# - lib/features/INITIAL_FEATURE/domain/entities/...
+# - lib/features/INITIAL_FEATURE/domain/repositories/...
+# - lib/features/INITIAL_FEATURE/data/models/...
+# - lib/features/INITIAL_FEATURE/data/repositories/...
+# - lib/features/INITIAL_FEATURE/presentation/screens/...
+# - lib/features/INITIAL_FEATURE/presentation/bloc/ (or providers/)
+```
+
+## Integration Step 7: Update Main App
+
+### Option A: Keep existing main.dart (Recommended)
+Add initialization code to existing main.dart instead of replacing it:
+
+```dart
+// Add these imports to existing main.dart
+import 'package:flutter_scalable_scaffold/core/di/injection.dart';
+import 'package:flutter_scalable_scaffold/core/router/app_router.dart';
+
+// Add to main() before runApp()
+await configureDependencies(); // Initialize DI
+final appRouter = AppRouter(); // Initialize router
+```
+
+### Option B: Create alternative entry point
+Create `lib/main_scaffold.dart` that can be swapped in later:
+
+```bash
+# Create new entry point
+cp templates/main_dev.dart lib/main_scaffold.dart
+```
+
+## Integration Step 8: Run Code Generation
+
+```bash
+dart run build_runner build --delete-conflicting-outputs
+```
+
+## Integration Step 9: Verify Build
+
+```bash
+flutter build apk
+# or
+flutter build ios --simulator
+```
+
+## Integration Verification Checklist
+
+After integration, verify:
+- [ ] Project builds successfully
+- [ ] New dependencies don't conflict with existing
+- [ ] New feature module follows clean architecture
+- [ ] Router works with existing navigation (if any)
+- [ ] DI container properly initialized
+- [ ] Tests can be run (`flutter test`)
+
+## Handling Conflicts
+
+### Strategy: Skip Existing Files
+The integration mode uses a "skip existing" strategy:
+- Never overwrite existing files
+- Create new files only if they don't exist
+- Merge folders by creating missing subdirectories
+
+### Manual Review Required
+After integration, manually review:
+1. Any duplicate class/function names
+2. Conflicting routing configurations
+3. Duplicate dependency registrations
