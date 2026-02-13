@@ -1,0 +1,58 @@
+# Flutter
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+pubspec.lock
+*.iml
+
+# Build artifacts
+build/
+ios/Flutter/Flutter.framework/
+ios/Flutter/Flutter.podspec
+ios/Flutter/GeneratedPluginRegistrant.dart
+ios/Flutter/GeneratedPluginRegistrant.swift
+ios/Flutter/flutter_export_environment.sh
+ios/Podfile.lock
+
+# Android
+android/.gradle/
+android/local.properties
+android/app/*.keystore
+android/captures/
+
+# macOS
+macos/Flutter/Flutter-Release.xcconfig
+macos/Flutter/GeneratedPluginRegistrant.dart
+macos/Flutter/GeneratedPluginRegistrant.swift
+macos/Flutter/flutter_export_environment.sh
+
+# Windows
+windows/flutter/generated_plugin_registrant.cc
+windows/flutter/generated_plugin_registrant.h
+windows/flutter/generated_plugins.cmake
+
+# Web
+web/flutter_service_worker.js
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*.swn
+*~
+.DS_Store
+
+# Python
+*.pyc
+__pycache__/
+
+# Dart
+.dart_tool/
+.packages
+pubspec.lock
+
+# Generated files
+*.g.dart
+*.config.dart

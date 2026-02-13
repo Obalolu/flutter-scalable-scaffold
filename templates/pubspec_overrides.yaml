@@ -1,0 +1,7 @@
+flutter_gen:
+  output: lib/core/generated/assets/
+  assets:
+    - path: assets/images/
+      prefix: images/
+    - path: assets/icons/
+      prefix: icons/
