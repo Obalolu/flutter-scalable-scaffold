@@ -21,6 +21,7 @@ This skill creates a complete, production-ready Flutter mobile application with:
 
 Use this skill when you want to:
 - Create a new Flutter mobile app project from scratch
+- Add scalable architecture to an **existing** Flutter project
 - Set up a production-ready Flutter project structure
 - Configure state management (flutter_bloc or riverpod)
 - Set up backend integration
@@ -54,17 +55,39 @@ flutter-scalable-scaffold/
 
 1. Install the skill in your AI agent
 2. Run the skill
-3. Answer the configuration questions
-4. The skill will create a complete Flutter project
+3. Choose mode: create new project or integrate with existing
+4. Answer the configuration questions
+5. The skill will create or integrate the architecture
+
+## Two Modes
+
+### Create New Mode
+Creates a fresh Flutter project with full scalable architecture from scratch.
+
+### Integration Mode
+Adds scalable architecture to an existing Flutter project without overwriting existing code:
+- Detects existing dependencies and structure
+- Installs only missing packages
+- Creates missing folders and files
+- Adds new feature modules with clean architecture
+- Supports migration from Provider to flutter_bloc or riverpod
 
 ## Configuration Options
 
-### Required Inputs
+### Mode Selection
+- **Project Mode**: create_new (default) or integrate_existing
+
+### Required Inputs (Create New Mode)
 - **Project Name**: Valid Flutter project name (lowercase, underscores)
 - **Working Directory**: Where to create the project
 - **Organization ID**: e.g., com.mycompany
 - **Platforms**: android,ios (default), or all
 - **Backend Type**: custom, firebase, supabase, custom+firebase, custom+supabase
+
+### Integration Mode Inputs
+- **Working Directory**: Location of existing Flutter project
+- **Components to Add**: Core architecture, network layer, feature module, testing, widgets, validation
+- **State Management**: Detect existing or add new (flutter_bloc/riverpod)
 
 ### Optional Inputs
 - **State Management**: flutter_bloc (default) or riverpod
@@ -75,6 +98,18 @@ flutter-scalable-scaffold/
 - **Form Validation**: yes (default)
 
 ## Features
+
+### Two Workflows
+
+#### Create New
+Full project scaffolding from scratch with all architecture components.
+
+#### Integration Mode
+- **Auto-detection**: Parses existing pubspec.yaml to detect dependencies
+- **Selective addition**: Choose which components to add
+- **Safe merge**: Never overwrites existing files
+- **State management migration**: Move from Provider to flutter_bloc/riverpod
+- **New features**: Add clean architecture feature modules to existing projects
 
 ### Clean Architecture
 - **Presentation Layer**: Screens, Widgets, BLoC/Providers
