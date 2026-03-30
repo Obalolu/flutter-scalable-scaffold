@@ -188,3 +188,8 @@ flutter test integration_test/
 ## License
 
 This skill is provided as-is for creating Flutter projects.
+
+## Project Status
+
+![Flutter](https://img.shields.io/badge/Flutter-02569B?style=flat&logo=flutter&logoColor=white)
+![Dart](https://img.shields.io/badge/Dart-0175C2?style=flat&logo=dart&logoColor=white)
