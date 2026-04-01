@@ -56,3 +56,5 @@ pubspec.lock
 # Generated files
 *.g.dart
 *.config.dart
+*.log
+*.ipr
