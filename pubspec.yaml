@@ -1,0 +1,15 @@
+name: scalable_scaffold
+description: Asks a few questions, then sets up a tested Flutter app with sign-in, networking, routing, flavors and your choice of Bloc or Riverpod.
+version: 2.0.0
+repository: https://github.com/Obalolu/flutter-scalable-scaffold
+topics: [cli, scaffold, template, architecture]
+
+environment:
+  sdk: ^3.8.0
+
+executables:
+  scalable_scaffold:
+
+dev_dependencies:
+  lints: any
+  test: any
