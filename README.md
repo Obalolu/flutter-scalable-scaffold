@@ -1,18 +1,22 @@
 # flutter-scalable-scaffold
 
-**Answer a few questions. Get a Flutter app that already signs in, loads data, handles failure and passes its tests.**
+**Answer a few questions. Get a Flutter app that signs people in, loads data, handles failure and passes its tests.**
 
-It works two ways: as a command you run, and as an Agent Skill that asks the questions, recommends answers and runs the command for you.
+Run it yourself as a command, or give it to an AI agent as a skill. The agent asks the questions, recommends answers and runs the same command.
+
+![Three screens from a new app: signing in, a list of orders, and adding one in dark mode](docs/app.png)
+
+That's a new app on its first run, with no backend yet.
 
 ## Why
 
-`flutter create` gives you a counter. Before the first real feature you still need sign-in, a network layer that renews tokens, routing, environments that install side by side, error handling, tests and rules that keep it tidy. Everyone rebuilds that, a little differently and a little wrong.
+`flutter create` gives you a counter. Before your first real feature you still need sign-in, a network layer that renews tokens, routing, separate dev and prod apps, error handling and tests. Most of us rebuild that for every app.
 
-This writes it into your project as ordinary code. Nothing to import, nothing to keep up with, and all of it yours to change.
+This writes it into your project as ordinary code. It isn't a package you depend on, so all of it is yours to change.
 
 ## Start
 
-You need Flutter on your PATH.
+You need Git and a recent stable Flutter on your PATH. It was last checked with Flutter 3.50.1 on macOS. Linux and Windows should work but haven't been tried.
 
 ```bash
 dart pub global activate --source git https://github.com/Obalolu/flutter-scalable-scaffold.git
@@ -22,9 +26,15 @@ dart pub global activate --source git https://github.com/Obalolu/flutter-scalabl
 scalable_scaffold
 ```
 
-It asks what your app is, where its data lives, who handles sign-in, Bloc or Riverpod, which environments and which languages. Then it builds it, and runs the analyzer and tests before handing it over.
+If your terminal can't find it, add Dart's tools to your PATH: `export PATH="$PATH:$HOME/.pub-cache/bin"`.
 
-The app works straight away on sample data, sign-in included, so you can build screens before there's a backend.
+It asks its questions, makes the app, then runs the analyzer and tests before handing it over. Start it with the command it prints:
+
+```bash
+flutter run --flavor dev --dart-define-from-file=env/dev.json
+```
+
+It runs on sample data, sign-in included, so you can build screens before there's a backend. When yours is ready, put its address in `env/dev.json` and take `FAKE_DATA` out.
 
 Already know what you want?
 
@@ -42,7 +52,11 @@ Clone it where your agent keeps skills. For Claude Code:
 git clone https://github.com/Obalolu/flutter-scalable-scaffold.git ~/.claude/skills/flutter-scalable-scaffold
 ```
 
-Then say what you want: "Start a Flutter app for ordering food. I have an API." The agent asks only what's missing, explains its recommendations, and shapes the result around your data. The code comes from the tested command, not from the agent's memory.
+Then say what you want:
+
+> Start a Flutter app for ordering food. I have an API.
+
+The agent asks only what's missing and shapes the result around your data. The code comes from the tested command, not the agent's memory.
 
 ## What you choose
 
@@ -74,8 +88,12 @@ AGENTS.md            the rules, for people and for AI agents
 - **Failures people can read.** Repositories return a value or a `Failure`, and the compiler makes you handle both.
 - **Dev and prod side by side**, with their own names and ids, on Android and iOS. If the native flavor and the settings file don't match, the app refuses to start.
 - **Rules that are checked.** A test fails when a feature reaches into another, a screen talks to the network, or a colour appears outside the theme.
-- **Current packages.** There are no version numbers in here to go stale. It asks pub for the newest that fit your Flutter.
+- **Current packages.** It stores no version numbers. It asks pub for the newest that fit your Flutter.
 - **No code generation** to wait for, apart from translations if you ask for them.
+
+## What you don't get
+
+Push notifications, offline storage, payments and app icons. Most apps need only some of these, and each comes with a decision. [references/extras.md](references/extras.md) says where to start.
 
 ## Add to it
 
@@ -85,17 +103,21 @@ Another feature, wired the same way:
 scalable_scaffold feature --feature invoices
 ```
 
-The core and one feature, into an app you already have. It never replaces a file:
+The core and one feature, into an app you already have. It never replaces a file, and `--dry-run` shows what it would add:
 
 ```bash
 scalable_scaffold add --feature orders --dry-run
 ```
 
+Then [references/existing-app.md](references/existing-app.md) joins the two.
+
 ## Is this Very Good CLI?
 
-No, though it learned from it. [Very Good CLI](https://cli.vgv.dev) gives a strict, polished Bloc starter with flavors and translations, and it's a fine choice if that's what you want. This one asks about your backend and sign-in, writes both, and lets you pick Riverpod.
+No, though it learned from it. [Very Good CLI](https://cli.vgv.dev) gives you a strict, polished Bloc starter with flavors and translations. This one also asks about your backend and sign-in, writes both, and lets you pick Riverpod.
 
-## Working on this repo
+## Contributing
+
+Issues and pull requests are welcome. If an app came out broken, please include the command you ran and what it printed.
 
 `templates/` is one app with `// #if` lines for the choices.
 
@@ -107,8 +129,10 @@ dart test
 sh tool/try_all.sh /tmp/scaffold-check
 ```
 
-The second makes eight real apps and runs all their checks.
+The second makes eight real apps and runs all their checks. It needs a connection and takes a few minutes.
 
 ## License
 
-[MIT](LICENSE)
+This tool is [MIT](LICENSE) licensed, copyright Obalolu Okeowo.
+
+The apps you make with it are yours. Use, sell and license them however you like, with no credit or copy of this license needed.
